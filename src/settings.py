@@ -12,6 +12,15 @@ from decouple import config
 # Project directory
 BASE_DIR = Path(__file__).parent.parent.resolve()
 
+APP_VERSION = "0.1.0"
+SCHEMA_VERSION = 1
+
 # Environment / .env variables
-VAR_1 = config("VAR_1", default = "EXAMPLE_1", cast = str)
-VAR_2 = config("VAR_2", default = "EXAMPLE_2", cast = str)
+OUTPUT_DIR = Path(config("SOP_OUTPUT_DIR", default=str(BASE_DIR / "sessions")))
+TOGGLE_HOTKEY = config("SOP_TOGGLE_HOTKEY", default="<ctrl>+<shift>+<f9>", cast=str)
+# Minimum movement (px) with a button held before a press becomes a drag
+DRAG_THRESHOLD_PX = config("SOP_DRAG_THRESHOLD_PX", default=5, cast=int)
+# Monitor used for screenshots; 1 is the primary monitor
+MONITOR_INDEX = config("SOP_MONITOR_INDEX", default=1, cast=int)
+# How often (seconds) events.json is rewritten while recording
+FLUSH_INTERVAL_SECONDS = config("SOP_FLUSH_INTERVAL_SECONDS", default=2.0, cast=float)

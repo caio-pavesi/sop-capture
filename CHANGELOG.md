@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- SOP capture application: records key presses/releases, mouse clicks and drags with screenshots of the primary monitor and the active window, into `sessions/<id>/events.json` + `screenshots/`
+- `schemas/events.schema.json` describing the `events.json` structure
+- Toggle hotkey and `--wait`, `--output-dir`, `--hotkey`, `--monitor`, `--drag-threshold` CLI options, plus `SOP_*` settings
+- `pynput`, `mss` and `pillow` runtime dependencies, `jsonschema` dev dependency
+- Every screenshot is saved with a red, unfilled circle marking the click or drag start/end position
+- A `process.md` template (goal, starting conditions/prerequisites, success criteria, notes) is created in each session folder for the user to fill in with free-text context
+
+### Changed
+
+- `python-decouple` moved from the `dev` group to runtime dependencies
+- `src/main.py` and `src/settings.py` example code replaced by the capture application; `sessions/` added to `.gitignore`
+
 ## [0.4.1]
 
 ### Fixed

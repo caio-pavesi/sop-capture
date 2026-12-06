@@ -4,17 +4,22 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14.7"
-dependencies = []
+dependencies = [
+    "mss>=10.2.0",
+    "pillow>=13.0.0",
+    "pynput>=1.8.2",
+    "python-decouple>=3.8",
+]
 
 [dependency-groups]
 dev = [
     "ruff",
     "pytest",
-    "python-decouple",
     "pandas",
     "openpyxl",
     "ipykernel",
     "sqlalchemy",
+    "jsonschema>=4.26.0",
 ]
 
 [tool.pytest.ini_options]

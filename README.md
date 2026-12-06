@@ -8,6 +8,9 @@ Easily start-up a repository for your python software projects. Note that this w
 - [Table of Contents](#table-of-contents)
 - [Install](#install)
 - [Usage](#usage)
+  - [Recording a process](#recording-a-process)
+  - [Output](#output)
+  - [Privacy and permissions](#privacy-and-permissions)
 - [Docs](#docs)
 - [Contributing](#contributing)
 - [License](#license)
@@ -27,6 +30,42 @@ git clone https://github.com/caio-pavesi/python-software-template.git
 If you're starting a new repository from this template, first run the matching `scripts/init-template.*` for your OS (e.g. `powershell scripts/init-template.ps1` on Windows) to repoint the `docs` wiki submodule at your repository's wiki.
 
 After cloning this you can just hit `ctrl+b` and vscode will run the nescessary [scripts](/scripts) to prepare the repository with a virtual environment based on the python version being run, the required libraries, and a non-controlled `.env` variables file.
+
+## Recording a process
+
+SOP Capture records every key press/release, mouse click and drag (with x,y positions), and takes a screenshot of the primary monitor on every click and at the start and end of every drag. Each screenshot has a red, unfilled circle drawn around the position of the mouse action (the click, or the drag start/end) so you can see where the user acted. It also stores the active window title and process for each step. The whole process is expected to run on a single monitor.
+
+```powershell
+uv run python src/main.py                 # start recording immediately
+uv run python src/main.py --wait          # wait for the hotkey to start
+uv run python src/main.py --output-dir D:\recordings --hotkey "<ctrl>+<alt>+r"
+```
+
+Press the toggle hotkey (default `<ctrl>+<shift>+<f9>`) to start/stop a session, and `Ctrl+C` in the terminal to quit. The hotkey itself is not recorded. Each start creates a new session folder. Key auto-repeat while a key is held is recorded as a single `key_down`.
+
+Optional settings (also available in the `.env` file): `SOP_OUTPUT_DIR`, `SOP_TOGGLE_HOTKEY`, `SOP_DRAG_THRESHOLD_PX`, `SOP_MONITOR_INDEX`, `SOP_FLUSH_INTERVAL_SECONDS`.
+
+## Output
+
+```
+sessions/<YYYYmmdd-HHMMSS>/
+├── events.json
+├── process.md
+└── screenshots/
+    ├── 0001_click.png
+    ├── 0002_drag_start.png
+    └── 0002_drag_end.png
+```
+
+`process.md` is a free-text template (goal, starting conditions/prerequisites, success criteria, notes) created empty in every session folder; fill it in to give context to whoever (or whatever) reviews the recording. The application never reads it.
+
+`events.json` starts with `session` and `environment` (OS, monitor size, DPI scale) and `capture_settings`, followed by the chronological `steps` list (`mouse_click`, `drag`, `key_down`, `key_up`). The file is rewritten periodically while recording, so a crash loses at most a couple of seconds. Its structure is defined in [schemas/events.schema.json](/schemas/events.schema.json).
+
+## Privacy and permissions
+
+* Every key is recorded, **including passwords**, and screenshots may show sensitive data. Recordings go to `sessions/`, which is git-ignored; handle them accordingly.
+* macOS: grant the terminal *Accessibility* (input monitoring) and *Screen Recording* permissions.
+* Linux: global input hooks require X11 (Wayland is not supported); active window lookup uses `xdotool` when installed.
 
 # Docs
 

@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/caio-pavesi/sop-capture/schemas/events.schema.json",
+  "title": "SOP Capture session events",
+  "description": "Structure of the events.json file written for each recording session.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "session", "environment", "capture_settings", "steps"],
+  "properties": {
+    "schema_version": {
+      "description": "Version of this schema.",
+      "const": 1
+    },
+    "session": { "$ref": "#/$defs/session" },
+    "environment": { "$ref": "#/$defs/environment" },
+    "capture_settings": { "$ref": "#/$defs/captureSettings" },
+    "steps": {
+      "description": "Chronological history of captured inputs.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/keyStep" },
+          { "$ref": "#/$defs/mouseClickStep" },
+          { "$ref": "#/$defs/dragStep" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "started_at", "ended_at", "duration_seconds", "app_version", "stop_reason"],
+      "properties": {
+        "id": {
+          "description": "Session identifier, same as the session folder name.",
+          "type": "string"
+        },
+        "started_at": { "type": "string", "format": "date-time" },
+        "ended_at": {
+          "description": "Null while the session is still being recorded.",
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "duration_seconds": {
+          "description": "Null while the session is still being recorded.",
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "app_version": { "type": "string" },
+        "stop_reason": {
+          "description": "Null while the session is still being recorded.",
+          "enum": ["hotkey", "keyboard_interrupt", "error", null]
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "python_version", "dpi_aware", "capture_monitor", "monitors"],
+      "properties": {
+        "os": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version", "machine"],
+          "properties": {
+            "name": { "type": "string", "examples": ["Windows", "Darwin", "Linux"] },
+            "version": { "type": "string" },
+            "machine": { "type": "string", "examples": ["AMD64", "arm64"] }
+          }
+        },
+        "python_version": { "type": "string" },
+        "dpi_aware": {
+          "description": "Whether the process is DPI aware, so coordinates match screenshot pixels.",
+          "type": "boolean"
+        },
+        "capture_monitor": {
+          "description": "Monitor used for screenshots; the whole process is expected to run on it.",
+          "$ref": "#/$defs/captureMonitor"
+        },
+        "monitors": {
+          "description": "All monitors detected at session start.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/monitor" }
+        }
+      }
+    },
+    "monitor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "left", "top", "width", "height", "primary"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 1 },
+        "left": { "type": "integer" },
+        "top": { "type": "integer" },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "primary": { "type": "boolean" }
+      }
+    },
+    "captureMonitor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "left", "top", "width", "height", "scale_factor"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 1 },
+        "left": { "type": "integer" },
+        "top": { "type": "integer" },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "scale_factor": {
+          "description": "OS display scaling, e.g. 1.25 for 125%.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "captureSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["toggle_hotkey", "drag_threshold_px", "screenshot_on", "screenshot_format"],
+      "properties": {
+        "toggle_hotkey": { "type": "string", "examples": ["<ctrl>+<shift>+<f9>"] },
+        "drag_threshold_px": {
+          "description": "Minimum movement with the button held before a press becomes a drag.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "screenshot_on": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["click", "drag_start", "drag_end"] }
+        },
+        "screenshot_format": { "const": "png" }
+      }
+    },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "integer" },
+        "y": { "type": "integer" }
+      }
+    },
+    "window": {
+      "description": "Active window when the event happened. Null when the OS cannot report it.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["title", "process"],
+      "properties": {
+        "title": { "type": ["string", "null"] },
+        "process": { "type": ["string", "null"] }
+      }
+    },
+    "screenshotPath": {
+      "description": "Path relative to the session folder.",
+      "type": "string",
+      "pattern": "^screenshots/[^/]+$"
+    },
+    "keyboardInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["device", "name", "char"],
+      "properties": {
+        "device": { "const": "keyboard" },
+        "name": {
+          "description": "Key name, e.g. h, enter, ctrl, shift.",
+          "type": "string",
+          "minLength": 1
+        },
+        "char": {
+          "description": "Character produced by the key; null for non-printable keys.",
+          "type": ["string", "null"],
+          "maxLength": 1
+        }
+      }
+    },
+    "mouseInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["device", "name"],
+      "properties": {
+        "device": { "const": "mouse" },
+        "name": { "enum": ["left", "middle", "right", "unknown"] }
+      }
+    },
+    "stepBase": {
+      "type": "object",
+      "required": ["step", "type", "timestamp", "elapsed_seconds"],
+      "properties": {
+        "step": {
+          "description": "Running counter across all step types, starting at 1.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "type": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "elapsed_seconds": {
+          "description": "Seconds since the session started.",
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "keyStep": {
+      "allOf": [{ "$ref": "#/$defs/stepBase" }],
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["type", "input", "window"],
+      "properties": {
+        "type": { "enum": ["key_down", "key_up"] },
+        "input": { "$ref": "#/$defs/keyboardInput" },
+        "window": { "$ref": "#/$defs/window" }
+      }
+    },
+    "mouseClickStep": {
+      "allOf": [{ "$ref": "#/$defs/stepBase" }],
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["type", "input", "position", "screenshot", "window"],
+      "properties": {
+        "type": { "const": "mouse_click" },
+        "input": { "$ref": "#/$defs/mouseInput" },
+        "position": { "$ref": "#/$defs/point" },
+        "screenshot": { "$ref": "#/$defs/screenshotPath" },
+        "window": { "$ref": "#/$defs/window" }
+      }
+    },
+    "dragStep": {
+      "description": "A press, move beyond the drag threshold and release. Written on release; timestamp and elapsed_seconds refer to the press. If recording stops mid-drag, interrupted is true and the end values are null.",
+      "allOf": [{ "$ref": "#/$defs/stepBase" }],
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["type", "input", "ended_at", "duration_seconds", "position", "screenshot", "window"],
+      "properties": {
+        "type": { "const": "drag" },
+        "input": { "$ref": "#/$defs/mouseInput" },
+        "ended_at": { "type": ["string", "null"], "format": "date-time" },
+        "duration_seconds": { "type": ["number", "null"], "minimum": 0 },
+        "interrupted": { "type": "boolean" },
+        "position": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "$ref": "#/$defs/point" },
+            "end": {
+              "oneOf": [{ "$ref": "#/$defs/point" }, { "type": "null" }]
+            }
+          }
+        },
+        "screenshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "$ref": "#/$defs/screenshotPath" },
+            "end": {
+              "oneOf": [{ "$ref": "#/$defs/screenshotPath" }, { "type": "null" }]
+            }
+          }
+        },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "$ref": "#/$defs/window" },
+            "end": { "$ref": "#/$defs/window" }
+          }
+        }
+      }
+    }
+  }
+}

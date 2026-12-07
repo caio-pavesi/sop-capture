@@ -14,27 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from models import Step
-
-PROCESS_FILE = "process.md"
-# Free-text context written by the user; not read by the application
-PROCESS_TEMPLATE = """# Process
-
-## Goal
-
-<!-- What is this process meant to accomplish? -->
-
-## Starting conditions / prerequisites
-
-<!-- Applications, accounts, files and state needed before starting -->
-
-## Success criteria
-
-<!-- How do you know the process finished correctly? -->
-
-## Notes
-
-<!-- Anything else: caveats, steps to ignore, variations -->
-"""
+from process_doc import update_process_doc
 
 
 class SessionWriter:
@@ -85,7 +65,6 @@ class SessionWriter:
             "steps": [],
         }
         writer = cls(folder, document)
-        (folder / PROCESS_FILE).write_text(PROCESS_TEMPLATE, encoding="utf-8")
         writer.flush()
         return writer
 
@@ -124,6 +103,8 @@ class SessionWriter:
             json.dumps(self._document, indent=2, ensure_ascii=False), encoding="utf-8"
         )
         os.replace(temp, target)
+        # process.md mirrors events.json; its user-written text is preserved
+        update_process_doc(self.folder, self._document)
         self._dirty = False
         self._last_flush = time.monotonic()
 

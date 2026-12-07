@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Toggle hotkey and `--wait`, `--output-dir`, `--hotkey`, `--monitor`, `--drag-threshold` CLI options, plus `SOP_*` settings
 - `pynput`, `mss` and `pillow` runtime dependencies, `jsonschema` dev dependency
 - Every screenshot is saved with a red, unfilled circle marking the click or drag start/end position
-- A `process.md` template (goal, starting conditions/prerequisites, success criteria, notes) is created in each session folder for the user to fill in with free-text context
+- A `process.md` file in each session folder, built from the files in `templates/`: free-text sections for the user (goal, starting conditions/prerequisites, success criteria, notes) plus a generated recording summary and step list with embedded screenshots, refreshed while recording
+- `--render SESSION_FOLDER` option to rebuild the generated parts of `process.md` from an existing `events.json`
 
 ### Changed
 

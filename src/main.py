@@ -13,6 +13,7 @@ from pathlib import Path
 import settings
 from environment import ensure_dpi_aware
 from input_listeners import InputListener
+from process_doc import render_session
 from recorder import Recorder
 from screenshots import MssScreenshotter
 from window_info import ActiveWindowProvider
@@ -52,11 +53,24 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Pixels the pointer must move with a button held to count as a drag "
         "(default: %(default)s).",
     )
+    parser.add_argument(
+        "--render",
+        type=Path,
+        metavar="SESSION_FOLDER",
+        help="Rebuild process.md from the events.json of a session folder and exit.",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
+    if args.render is not None:
+        if not (args.render / "events.json").is_file():
+            print(f"No events.json found in {args.render}")
+            return 1
+        render_session(args.render)
+        print(f"Updated {args.render / 'process.md'}")
+        return 0
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
     dpi_aware = ensure_dpi_aware()

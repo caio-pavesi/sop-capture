@@ -1,0 +1,1 @@
+- **Step {{STEP}}** · {{ACTION}} · {{APPLICATION}} · {{ELAPSED}}

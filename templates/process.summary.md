@@ -1,0 +1,3 @@
+- **Session:** {{SESSION_ID}} · {{STARTED_AT}} · {{DURATION}} · {{STEP_COUNT}} steps
+- **Environment:** {{OS}} · monitor {{MONITOR_INDEX}} ({{MONITOR_WIDTH}}×{{MONITOR_HEIGHT}}, scale {{SCALE_FACTOR}})
+- **Applications:** {{APPLICATIONS}}

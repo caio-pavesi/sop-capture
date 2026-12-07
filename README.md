@@ -57,7 +57,13 @@ sessions/<YYYYmmdd-HHMMSS>/
     └── 0002_drag_end.png
 ```
 
-`process.md` is a free-text template (goal, starting conditions/prerequisites, success criteria, notes) created empty in every session folder; fill it in to give context to whoever (or whatever) reviews the recording. The application never reads it.
+`process.md` is a readable version of the recording, built from [templates/](/templates) when the session starts. It has your free-text sections (goal, starting conditions/prerequisites, success criteria, notes), followed by a generated recording summary and the list of steps with their screenshots embedded. The generated parts sit between `<!-- sop-capture:... -->` markers and are refreshed while recording (at the same pace as `events.json`) and when the session ends; everything else in the file is yours and is never changed. Avoid saving edits to `process.md` in an editor while a session is recording, as the editor could overwrite the latest update.
+
+Edit the files in `templates/` to change the layout: `process.md` (page), `process.summary.md`, `process.step.click.md`, `process.step.drag.md` and `process.step.key.md`. They use `{{PLACEHOLDER}}` fields. To rebuild the generated parts of an existing session:
+
+```powershell
+uv run python src/main.py --render sessions\<session id>
+```
 
 `events.json` starts with `session` and `environment` (OS, monitor size, DPI scale) and `capture_settings`, followed by the chronological `steps` list (`mouse_click`, `drag`, `key_down`, `key_up`). The file is rewritten periodically while recording, so a crash loses at most a couple of seconds. Its structure is defined in [schemas/events.schema.json](/schemas/events.schema.json).
 

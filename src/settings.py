@@ -12,6 +12,8 @@ from decouple import config
 # Project directory
 BASE_DIR = Path(__file__).parent.parent.resolve()
 
+TEMPLATES_DIR = BASE_DIR / "templates"
+
 APP_VERSION = "0.1.0"
 SCHEMA_VERSION = 1
 

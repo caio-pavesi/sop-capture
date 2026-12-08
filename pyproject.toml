@@ -1,7 +1,7 @@
 [project]
 name = "python-software-template"
 version = "0.1.0"
-description = "Add your description here"
+description = "Records keyboard, mouse and screenshots while you perform a process, to document it as an SOP."
 readme = "README.md"
 requires-python = ">=3.14.7"
 dependencies = [

@@ -1,49 +1,59 @@
-# Python Software Template
+# sop-capture
 
-Easily start-up a repository for your python software projects. Note that this won't be the best of for libraries or packaged apps.
+Records keyboard, mouse and screenshots while you perform a process, to document it as an SOP.
+
+SOP Capture runs in the background while a person performs a process with the keyboard and mouse across desktop applications (browser, Word, Excel, ...). It saves a session folder with:
+
+- every **key press and release**, every **mouse click** and **drag** (x,y positions, start and end), each with the active window,
+- a **screenshot** of the monitor on every click and at the start and end of every drag, with a red circle where the mouse action happened,
+- a machine-readable `events.json` and a human-readable `process.md` with the steps and embedded screenshots.
+
+While recording, a red border is shown around the captured monitor so you know what is being recorded.
 
 # Table of Contents
 
-- [Python Software Template](#python-software-template)
-- [Table of Contents](#table-of-contents)
+- [Security](#security)
 - [Install](#install)
 - [Usage](#usage)
-  - [Recording a process](#recording-a-process)
   - [Output](#output)
-  - [Privacy and permissions](#privacy-and-permissions)
+  - [Options](#options)
 - [Docs](#docs)
 - [Contributing](#contributing)
 - [License](#license)
 
+# Security
+
+Every key is recorded, **including passwords**, and screenshots may show confidential data. Do not record while entering secrets. Recordings are written to `sessions/`, which is git-ignored; review and protect them before sharing. See [Privacy and Platforms](docs/Privacy-and-Platforms.md) for OS permissions (macOS Accessibility and Screen Recording, Linux X11 only) and known limitations.
+
 # Install
 
-> This requires the latest version of Python and UV installed, check the [Python Downloads page] and the [UV Installation page] to the understand the installation process
+> This requires the latest version of Python and UV installed, check the [Python Downloads page] and the [UV Installation page] to understand the installation process.
 
-Clone this repository to your computer using the following code, and that's it!
+Clone this repository and run the setup script for your OS. It synchronizes the dependencies, creates the `.env` file and initializes the docs submodule.
 
 ```powershell
-git clone https://github.com/caio-pavesi/python-software-template.git
+git clone https://github.com/caio-pavesi/sop-capture.git
+cd sop-capture
+powershell scripts/dev-setup.ps1   # Linux: scripts/dev-setup.sh, macOS: scripts/dev-setup.zsh
 ```
 
+In VS Code you can also hit `ctrl+b` to run the setup.
+
 # Usage
-
-If you're starting a new repository from this template, first run the matching `scripts/init-template.*` for your OS (e.g. `powershell scripts/init-template.ps1` on Windows) to repoint the `docs` wiki submodule at your repository's wiki.
-
-After cloning this you can just hit `ctrl+b` and vscode will run the nescessary [scripts](/scripts) to prepare the repository with a virtual environment based on the python version being run, the required libraries, and a non-controlled `.env` variables file.
-
-## Recording a process
-
-SOP Capture records every key press/release, mouse click and drag (with x,y positions), and takes a screenshot of the primary monitor on every click and at the start and end of every drag. Each screenshot has a red, unfilled circle drawn around the position of the mouse action (the click, or the drag start/end) so you can see where the user acted. It also stores the active window title and process for each step. The whole process is expected to run on a single monitor.
 
 ```powershell
 uv run python src/main.py                 # start recording immediately
 uv run python src/main.py --wait          # wait for the hotkey to start
-uv run python src/main.py --output-dir D:\recordings --hotkey "<ctrl>+<alt>+r"
+uv run python src/main.py --monitor 2     # capture monitor 2 instead of the primary one
 ```
 
-Press the toggle hotkey (default `<ctrl>+<shift>+<f9>`) to start/stop a session, and `Ctrl+C` in the terminal to quit. While recording, a red border is shown around the captured monitor (like screen sharing in Teams); use `--no-border` or `SOP_SHOW_BORDER=false` to disable it. On Windows the border is click-through, never takes focus and is excluded from the screenshots; on macOS/Linux it is a thin always-on-top frame that may appear in screenshots and can intercept clicks on the outermost pixels. It needs Tk (`python3-tk` on some Linux distributions); without it the app runs with no border. The hotkey itself is not recorded. Each start creates a new session folder. Key auto-repeat while a key is held is recorded as a single `key_down`.
+Press the toggle hotkey (default `Ctrl+Shift+F9`) to stop recording and again to start a new session. Press `Ctrl+C` in the terminal to quit. The whole process is expected to run on one monitor. Fill in the goal, prerequisites and notes in `process.md` after recording; the steps are generated for you.
 
-Optional settings (also available in the `.env` file): `SOP_OUTPUT_DIR`, `SOP_TOGGLE_HOTKEY`, `SOP_DRAG_THRESHOLD_PX`, `SOP_MONITOR_INDEX`, `SOP_FLUSH_INTERVAL_SECONDS`.
+To rebuild the generated part of `process.md` for an existing session (for example after editing a template in [templates/](templates)):
+
+```powershell
+uv run python src/main.py --render sessions\<session id>
+```
 
 ## Output
 
@@ -57,29 +67,38 @@ sessions/<YYYYmmdd-HHMMSS>/
     └── 0002_drag_end.png
 ```
 
-`process.md` is a readable version of the recording, built from [templates/](/templates) when the session starts. It has your free-text sections (goal, starting conditions/prerequisites, success criteria, notes), followed by a generated recording summary and the list of steps with their screenshots embedded. The generated parts sit between `<!-- sop-capture:... -->` markers and are refreshed while recording (at the same pace as `events.json`) and when the session ends; everything else in the file is yours and is never changed. Avoid saving edits to `process.md` in an editor while a session is recording, as the editor could overwrite the latest update.
+The structure of `events.json` is defined in [schemas/events.schema.json](schemas/events.schema.json) and described in [Output Format](docs/Output-Format.md). `process.md` is described in [Process Document](docs/Process-Document.md).
 
-Edit the files in `templates/` to change the layout: `process.md` (page), `process.summary.md`, `process.step.click.md`, `process.step.drag.md` and `process.step.key.md`. They use `{{PLACEHOLDER}}` fields. To rebuild the generated parts of an existing session:
+## Options
 
-```powershell
-uv run python src/main.py --render sessions\<session id>
-```
+| CLI option | Setting (`.env`) | Default |
+|---|---|---|
+| `--output-dir` | `SOP_OUTPUT_DIR` | `sessions/` |
+| `--hotkey` | `SOP_TOGGLE_HOTKEY` | `<ctrl>+<shift>+<f9>` |
+| `--monitor` | `SOP_MONITOR_INDEX` | `1` (primary) |
+| `--drag-threshold` | `SOP_DRAG_THRESHOLD_PX` | `5` |
+| `--no-border` | `SOP_SHOW_BORDER` | `true` |
+| `--wait` | | start immediately |
+| `--render SESSION_FOLDER` | | |
+| | `SOP_FLUSH_INTERVAL_SECONDS` | `2.0` |
 
-`events.json` starts with `session` and `environment` (OS, monitor size, DPI scale) and `capture_settings`, followed by the chronological `steps` list (`mouse_click`, `drag`, `key_down`, `key_up`). The file is rewritten periodically while recording, so a crash loses at most a couple of seconds. Its structure is defined in [schemas/events.schema.json](/schemas/events.schema.json).
-
-## Privacy and permissions
-
-* Every key is recorded, **including passwords**, and screenshots may show sensitive data. Recordings go to `sessions/`, which is git-ignored; handle them accordingly.
-* macOS: grant the terminal *Accessibility* (input monitoring) and *Screen Recording* permissions.
-* Linux: global input hooks require X11 (Wayland is not supported); active window lookup uses `xdotool` when installed.
+See [Configuration](docs/Configuration.md) for details.
 
 # Docs
 
-The documentation lives in the [docs folder](/docs/) (the [GitHub wiki](https://github.com/caio-pavesi/sop-capture/wiki) as a submodule): [Getting Started](/docs/Getting-Started.md), [Configuration](/docs/Configuration.md), [Output Format](/docs/Output-Format.md), [Process Document](/docs/Process-Document.md), [Architecture](/docs/Architecture.md), [Privacy and Platforms](/docs/Privacy-and-Platforms.md) and [Development](/docs/Development.md).
+The documentation lives in the [docs folder](docs/) (the [GitHub wiki](https://github.com/caio-pavesi/sop-capture/wiki) as a submodule):
+
+- [Getting Started](docs/Getting-Started.md)
+- [Configuration](docs/Configuration.md)
+- [Output Format](docs/Output-Format.md)
+- [Process Document](docs/Process-Document.md)
+- [Architecture](docs/Architecture.md)
+- [Privacy and Platforms](docs/Privacy-and-Platforms.md)
+- [Development](docs/Development.md)
 
 # Contributing
 
-If you're using this template and you find any bugs, please do insert them into the [GitHub issues](https://github.com/caio-pavesi/python-software-template/issues). And if you want to contribute to the code speak to me directly via [e-mail](mailto:ocaiopavesi@gmail.com) and adhere to the following standards:
+If you find any bugs, please do insert them into the [GitHub issues](https://github.com/caio-pavesi/sop-capture/issues). And if you want to contribute to the code speak to me directly via [e-mail](mailto:ocaiopavesi@gmail.com) and adhere to the following standards:
 * https://agents.md/
 * https://semver.org/
 * https://keepachangelog.com/en/1.1.0/
@@ -87,9 +106,11 @@ If you're using this template and you find any bugs, please do insert them into 
 * https://www.conventionalcommits.org/en/v1.0.0/
 * https://nvie.com/posts/a-successful-git-branching-model/
 
+Run the checks in [Development](docs/Development.md) (`ruff` and `pytest`) before opening a pull request.
+
 # License
 
-[MIT © Caio Pavesi](/LICENSE).
+[MIT © Caio Pavesi](LICENSE).
 
 <!-- Links -->
 [Python Downloads page]: https://www.python.org/downloads/

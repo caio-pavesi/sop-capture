@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `README.md` rewritten for SOP Capture following the standard-readme layout (security, install, usage, options, docs); detailed content now lives in `docs/`
+- Project `description` in `pyproject.toml` updated to match the README
 - `python-decouple` moved from the `dev` group to runtime dependencies
 - `src/main.py` and `src/settings.py` example code replaced by the capture application; `sessions/` added to `.gitignore`
 

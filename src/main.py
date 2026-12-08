@@ -13,6 +13,7 @@ from pathlib import Path
 import settings
 from environment import ensure_dpi_aware
 from input_listeners import InputListener
+from overlay import create_overlay
 from process_doc import render_session
 from recorder import Recorder
 from screenshots import MssScreenshotter
@@ -54,6 +55,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "(default: %(default)s).",
     )
     parser.add_argument(
+        "--no-border",
+        action="store_true",
+        help="Do not show the red border around the captured monitor.",
+    )
+    parser.add_argument(
         "--render",
         type=Path,
         metavar="SESSION_FOLDER",
@@ -74,9 +80,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
     dpi_aware = ensure_dpi_aware()
+    screenshotter = MssScreenshotter(args.monitor)
+    monitor = next(
+        (m for m in screenshotter.monitors() if m["index"] == args.monitor), None
+    )
+    if monitor is None:
+        print(f"Monitor {args.monitor} not found.")
+        return 1
     recorder = Recorder(
         output_dir=args.output_dir,
-        screenshotter=MssScreenshotter(args.monitor),
+        screenshotter=screenshotter,
         window_provider=ActiveWindowProvider(),
         monitor_index=args.monitor,
         drag_threshold_px=args.drag_threshold,
@@ -94,12 +107,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not args.wait:
         recorder.start_session()
 
+    overlay = create_overlay(
+        int(monitor["left"]),
+        int(monitor["top"]),
+        int(monitor["width"]),
+        int(monitor["height"]),
+        enabled=settings.SHOW_BORDER and not args.no_border,
+    )
     try:
+        # Tk needs the main thread, so the border is driven from this loop
         while True:
-            time.sleep(0.5)
+            overlay.set_visible(recorder.recording)
+            overlay.pump()
+            time.sleep(0.05)
     except KeyboardInterrupt:
         pass
     finally:
+        overlay.close()
         listener.stop()
         recorder.shutdown("keyboard_interrupt")
     return 0

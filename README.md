@@ -41,7 +41,7 @@ uv run python src/main.py --wait          # wait for the hotkey to start
 uv run python src/main.py --output-dir D:\recordings --hotkey "<ctrl>+<alt>+r"
 ```
 
-Press the toggle hotkey (default `<ctrl>+<shift>+<f9>`) to start/stop a session, and `Ctrl+C` in the terminal to quit. The hotkey itself is not recorded. Each start creates a new session folder. Key auto-repeat while a key is held is recorded as a single `key_down`.
+Press the toggle hotkey (default `<ctrl>+<shift>+<f9>`) to start/stop a session, and `Ctrl+C` in the terminal to quit. While recording, a red border is shown around the captured monitor (like screen sharing in Teams); use `--no-border` or `SOP_SHOW_BORDER=false` to disable it. On Windows the border is click-through, never takes focus and is excluded from the screenshots; on macOS/Linux it is a thin always-on-top frame that may appear in screenshots and can intercept clicks on the outermost pixels. It needs Tk (`python3-tk` on some Linux distributions); without it the app runs with no border. The hotkey itself is not recorded. Each start creates a new session folder. Key auto-repeat while a key is held is recorded as a single `key_down`.
 
 Optional settings (also available in the `.env` file): `SOP_OUTPUT_DIR`, `SOP_TOGGLE_HOTKEY`, `SOP_DRAG_THRESHOLD_PX`, `SOP_MONITOR_INDEX`, `SOP_FLUSH_INTERVAL_SECONDS`.
 

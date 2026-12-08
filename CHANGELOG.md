@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `pynput`, `mss` and `pillow` runtime dependencies, `jsonschema` dev dependency
 - Every screenshot is saved with a red, unfilled circle marking the click or drag start/end position
 - A `process.md` file in each session folder, built from the files in `templates/`: free-text sections for the user (goal, starting conditions/prerequisites, success criteria, notes) plus a generated recording summary and step list with embedded screenshots, refreshed while recording
+- Red border around the captured monitor while recording (`--no-border` / `SOP_SHOW_BORDER` to disable); click-through and excluded from screenshots on Windows
 - `--render SESSION_FOLDER` option to rebuild the generated parts of `process.md` from an existing `events.json`
 
 ### Changed

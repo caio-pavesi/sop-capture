@@ -1,4 +1,4 @@
 [submodule "docs"]
 	path = docs
-	url = https://github.com/caio-pavesi/python-software-template.wiki.git
+	url = https://github.com/caio-pavesi/sop-capture.wiki.git
 	ignore = all

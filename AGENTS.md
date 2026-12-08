@@ -2,20 +2,24 @@
 
 ## Project Overview
 
-This repository is a lightweight template for Python software projects. It is
-managed with `uv`, uses Ruff for linting and formatting, and uses pytest for
-tests. Application code lives directly under `src/`; it is not currently a
-published Python package.
+This repository is SOP Capture, a Python application that records keyboard and
+mouse activity plus screenshots while a user performs a process, and writes a
+session folder (`events.json` and `process.md`). It is managed with `uv`, uses
+Ruff for linting and formatting, and uses pytest for tests. Application code
+lives directly under `src/`; it is not currently a published Python package.
 
 ## Repository Layout
 
-- `src/main.py`: example application entry point.
+- `src/main.py`: CLI entry point. Other modules in `src/` hold the recorder,
+	input listeners, screenshots, storage, `process.md` rendering and border overlay.
 - `src/settings.py`: central location for project and environment settings.
+- `schemas/events.schema.json`: JSON Schema of the `events.json` output.
+- `templates/`: Markdown templates used to build `process.md`.
 - `tests/`: pytest test modules. Add tests here for new behavior.
 - `scripts/`: cross-platform development setup and maintenance scripts, including
 	- `init-template.*` for customizing a fresh repository created from this template.
 	- `dev-setup.*` for configuring the repo when a developer clones the repo.
-- `docs/`: documentation content managed as a Git submodule.
+- `docs/`: project documentation, the GitHub wiki managed as a Git submodule.
 - `pyproject.toml`: project metadata, Python requirement, and dependencies. The
 	- `[tool.python-software-template]` table tracks the template version this repo was scaffolded from; bump it to match `CHANGELOG.md` when adopting a newer template release.
 - `ruff.toml`: linting and formatting configuration.
@@ -38,16 +42,6 @@ and initialize the documentation submodule.
 Use `uv run <command>` for project commands so they execute in the synchronized
 environment.
 
-## Dependency Management
-
-- Keep production dependencies in `[project].dependencies`. The template starts
-	with an empty runtime dependency list.
-- Put development-only tools and example libraries in the `dev` group under
-	`[dependency-groups]`, including test, lint, notebook, and local-development
-	dependencies.
-- Add a package to `[project].dependencies` only when the shipped application
-	requires it at runtime.
-
 ## Validation
 
 Run the checks relevant to changed code before completing work:
@@ -67,56 +61,30 @@ uv run ruff format .
 
 Run an individual test module with `uv run pytest tests/<module>.py`.
 
-## Test And Editor Imports
+## Detailed instructions
 
-The project keeps application modules directly in `src/`, so imports such as
-`from main import main` need an explicit source path in both the test runner and
-the editor.
+Topic-specific rules live in `.github/instructions/` and are loaded by Copilot
+based on the `applyTo` pattern in each file:
 
-- `[tool.pytest.ini_options].pythonpath = ["src"]` in `pyproject.toml` adds
-	`src/` to pytest's import path, allowing tests to import application modules
-	when run from the repository root.
-- `[tool.pyright].extraPaths = ["src"]` gives Pylance/Pyright the equivalent
-	source path for static analysis, so those same imports resolve visually in
-	VS Code without false missing-import diagnostics.
-- Keep these settings aligned when moving application code, renaming the source
-	directory, or changing the project's import style. Do not add `sys.path`
-	changes inside individual tests while this shared configuration is present.
+- `docs-and-changelog.instructions.md` (all files): required changelog, README and `docs/` updates.
+- `python.instructions.md` (`*.py`, `pyproject.toml`, `ruff.toml`): conventions, dependencies, tests and the `src/` import setup.
+- `schema-and-templates.instructions.md` (`schemas/`, `templates/`, `src/models.py`, `src/process_doc.py`): keeping the schema, models, renderer and templates in sync.
 
-## Python Conventions
+## Required: changelog and docs
 
-- Target the Python version declared by `requires-python` in `pyproject.toml`.
-- Use four-space indentation, double-quoted strings, and an 88-character line
-	length, as configured in `ruff.toml`.
-- Keep environment-backed configuration in `src/settings.py`; load it through
-	`python-decouple` rather than reading `.env` files throughout the application.
-- Preserve explicit defaults for optional environment variables so the template
-	remains runnable without secrets.
-- Keep executable behavior behind functions or classes and cover new behavior
-	with pytest tests.
-- Do not commit `.env` files, credentials, tokens, or local machine paths.
-
-## Documentation And Releases
-
-- Update `README.md` for user-facing setup or usage changes.
-- Update `docs/` only when the documentation submodule is initialized and the
-	relevant documentation source is available.
-- Record notable released changes in `CHANGELOG.md` using Keep a Changelog
-	sections and Semantic Versioning.
-- Use Conventional Commit messages for commits, for example
-	`feat: add spreadsheet import` or `fix: handle missing configuration`.
+A change to code, configuration, templates or the `events.json` schema is **not
+complete** until `CHANGELOG.md` (under `## [Unreleased]`) and the matching pages
+in `docs/` are updated in the same task. Read
+`.github/instructions/docs-and-changelog.instructions.md` and follow it before
+reporting work as done. If you decide no docs change is needed, say so and why
+in your summary.
 
 ## Agent Workflow
 
-- Prefer small, focused changes that retain this template's simple structure.
+- Prefer small, focused changes that retain this project's simple structure.
 - Check existing scripts and configuration before adding new tooling.
-- Do not modify generated environments, dependency caches, or the docs
-	submodule unless the task explicitly requires it.
+- Do not modify generated environments or dependency caches. Editing `docs/` is
+	expected as part of the required docs update; do not make unrelated edits there.
 - When changing setup behavior, keep the PowerShell, shell, and zsh setup
 	scripts aligned.
-
-## After you make changes
-
-- Edit the changelog with your changes
-- Edit the readme if needed
-- Edit the docs if needed
+- Use Conventional Commit messages for commits.

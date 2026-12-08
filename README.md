@@ -75,7 +75,7 @@ uv run python src/main.py --render sessions\<session id>
 
 # Docs
 
-I'm still working on them, but you'll find them in the [docs folder](/docs/) and in the [github wiki](https://github.com/caio-pavesi/python-software-template/wiki).
+The documentation lives in the [docs folder](/docs/) (the [GitHub wiki](https://github.com/caio-pavesi/sop-capture/wiki) as a submodule): [Getting Started](/docs/Getting-Started.md), [Configuration](/docs/Configuration.md), [Output Format](/docs/Output-Format.md), [Process Document](/docs/Process-Document.md), [Architecture](/docs/Architecture.md), [Privacy and Platforms](/docs/Privacy-and-Platforms.md) and [Development](/docs/Development.md).
 
 # Contributing
 
